@@ -1,0 +1,29 @@
+# toolfence-mcp
+
+> ToolFence MCP — Schema-Pinning Firewall, OWASP MCP03 Rug-Pull Guard & Progressive-Disclosure Lazy Tool Proxy.
+
+## Overview
+
+- Slug: `toolfence-mcp`
+- License: [LICENSE](LICENSE) (MIT)
+- Primary Documentation: [README.md](README.md)
+- Agent Skill Guide: [skills/toolfence-security/SKILL.md](skills/toolfence-security/SKILL.md)
+- Stack: Python 3.11+ standard library, SQLite WAL, TypeScript, responsive HTML/CSS workbench (CPU-only, <= 384 MB RAM, zero PyPI runtime dependencies)
+
+## Core Capabilities & CLI
+
+- `toolfence audit --dir . --fail-on high --json`: Pre-flight static scanner for `.mcp.json`, `claude_desktop_config.json`, `.vscode/mcp.json`, `.claude/settings.json`, and ChatGPT/Gemini/Grok OpenAPI JSON/YAML connector specs.
+- `toolfence pin` / `toolfence verify` / `toolfence diff` / `toolfence approve`: Cryptographic SHA-256 `mcp-lock.json` schema pinning, field-level rug-pull diffing, and OWASP MCP03 invisible Unicode/BiDi/covert-directive/shadowing detection.
+- `toolfence serve-proxy`: JSON-RPC 2.0 stdio progressive-disclosure lazy proxy collapsing upstream MCP catalogs into 3 meta-tools (`search_tools`, `describe_tool`, `invoke_tool`) with workspace path confinement, shell/SSRF argument firewall, response secret/PII redaction, and oversized payload compaction.
+- `toolfence mcp-serve` & `toolfence hook-check`: Built-in 5-tool MCP facade (`audit_mcp_config`, `verify_mcp_lock`, `inspect_tool_poisoning`, `verify_audit_ledger`, `test_firewall_rule`) and bounded Claude Code `PreToolUse`/`PostToolUse` hook evaluator.
+- `toolfence ledger-verify` & `toolfence export --format sarif`: Tamper-evident SHA-256 hash-chained SQLite WAL audit ledger and JSON/SARIF 2.1.0/Markdown reporting.
+- `toolfence ui --host 127.0.0.1 --port 0`: Loopback-only 5-tab TypeScript/HTML security workbench.
+
+## AI Agent & Claude Code Compatibility
+
+- Ships validated Claude Code plugin metadata at `.claude-plugin/plugin.json`, `.mcp.json`, `hooks/hooks.json`, `commands/`, and `skills/toolfence-security/SKILL.md`.
+- Always test inside isolated temp `CLAUDE_CONFIG_DIR` workspaces and terminate spawned test processes cleanly.
+
+## Limitations
+
+- `toolfence-mcp` can make mistakes; heuristic rules and declarative policies do not replace OS sandboxing or human review of `mcp-lock.json` schema diffs. Provided AS IS without warranty under [LICENSE](LICENSE).

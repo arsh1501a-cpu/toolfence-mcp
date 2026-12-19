@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "toolfence": {
+      "command": "python",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/mcp_runner.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}

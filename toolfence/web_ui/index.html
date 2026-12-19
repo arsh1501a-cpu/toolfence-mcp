@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ToolFence MCP — Schema-Pinning Firewall &amp; Lazy Tool Proxy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2'%3E%3Cpath d='M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4edea3" stroke-width="2">
+          <path d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">ToolFence MCP Workbench</h1>
+        <p class="brand-subtitle">Schema-Pinning Firewall, OWASP MCP03 Guard &amp; Progressive Lazy Proxy</p>
+      </div>
+    </div>
+    <span id="mode-badge" class="mode-pill">OFFLINE SANDBOX MODE</span>
+  </header>
+
+  <main class="shell">
+    <section class="kpi-grid" aria-label="Security Telemetry">
+      <div class="kpi-card">
+        <span class="kpi-label">Pinned Tools</span>
+        <span id="kpi-pinned-count" class="kpi-value">8</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Rug-Pull &amp; MCP03 Alerts</span>
+        <span id="kpi-alert-count" class="kpi-value">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Context Tokens Saved</span>
+        <span id="kpi-token-savings" class="kpi-value kpi-ok">0%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Audit Ledger Chain</span>
+        <span id="kpi-chain-status" class="kpi-value kpi-ok">VERIFIED</span>
+      </div>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="ToolFence Modules">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-view-target="audit">Config &amp; OpenAPI Audit</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view-target="pinning">Schema Lock &amp; Rug-Pull Diff</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view-target="proxy">Lazy Meta-Proxy Lab</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view-target="firewall">Firewall &amp; Scrubber</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view-target="ledger">Hash-Chain Ledger</button>
+    </nav>
+
+    <section class="panel-card" role="tabpanel" data-view-panel="audit">
+      <div class="section-head">
+        <h2 class="section-title">Pre-Flight Config &amp; Connector Quarantine</h2>
+        <span id="audit-format-badge" class="mode-pill">MCP_CONFIG</span>
+      </div>
+      <div class="split-grid">
+        <div class="pane-box">
+          <div class="toolbar">
+            <button type="button" class="btn" id="btn-preset-mcp">Load .mcp.json</button>
+            <button type="button" class="btn" id="btn-preset-claude">Load .claude/settings.json</button>
+            <button type="button" class="btn" id="btn-preset-openapi">Load OpenAPI Spec</button>
+            <button type="button" class="btn btn-primary" id="btn-run-audit">Run Audit</button>
+          </div>
+          <label class="field-label">
+            Config or OpenAPI JSON Payload
+            <textarea id="audit-input" class="code-input" spellcheck="false"></textarea>
+          </label>
+        </div>
+        <div class="pane-box">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Rule</th>
+                  <th>Path</th>
+                  <th>Finding &amp; Remediation</th>
+                </tr>
+              </thead>
+              <tbody id="audit-results-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card" role="tabpanel" data-view-panel="pinning" hidden>
+      <div class="section-head">
+        <h2 class="section-title">Cryptographic Schema Pinning (mcp-lock.json) &amp; Rug-Pull Diff</h2>
+        <div class="toolbar">
+          <button type="button" class="btn" id="btn-run-diff">Verify Diff</button>
+          <button type="button" class="btn btn-primary" id="btn-approve-pin">Approve &amp; Re-Pin</button>
+        </div>
+      </div>
+      <div id="diff-status-banner" class="status-banner">Checking pinned tool digests...</div>
+      <div class="split-grid" style="margin-top: 0.75rem;">
+        <div class="pane-box">
+          <label class="field-label">
+            Candidate Server Tool Catalog JSON
+            <textarea id="diff-candidate-input" class="code-input" spellcheck="false"></textarea>
+          </label>
+        </div>
+        <div class="pane-box">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Tool</th>
+                  <th>Drift / Rule</th>
+                  <th>Digest / Detail</th>
+                </tr>
+              </thead>
+              <tbody id="diff-results-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card" role="tabpanel" data-view-panel="proxy" hidden>
+      <div class="section-head">
+        <h2 class="section-title">Progressive-Disclosure Lazy Meta-Proxy (3 Meta-Tools)</h2>
+      </div>
+      <div id="proxy-token-stats" class="status-banner status-ok">Loading token comparison...</div>
+      <div class="pane-box" style="margin-top: 0.75rem;">
+        <label class="field-label">
+          Simulate search_tools(query)
+          <input id="proxy-search-input" class="text-input" type="text" placeholder="e.g. read, issue, query">
+        </label>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tool</th>
+                <th>Schema Footprint</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody id="proxy-results-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card" role="tabpanel" data-view-panel="firewall" hidden>
+      <div class="section-head">
+        <h2 class="section-title">Per-Tool Argument Firewall &amp; Response Scrubber</h2>
+        <button type="button" class="btn btn-primary" id="btn-eval-firewall">Evaluate Call &amp; Scrub</button>
+      </div>
+      <div class="field-grid">
+        <label class="field-label">
+          Tool Name
+          <input id="fw-tool-name" class="text-input" type="text" value="read_file">
+        </label>
+        <label class="field-label">
+          Policy Decision Mode
+          <select id="fw-policy-mode" class="select-input">
+            <option value="allow">allow (with path/host guards)</option>
+            <option value="read_only">read_only (block writes)</option>
+            <option value="confirm">confirm (require approval)</option>
+            <option value="deny">deny (hard block)</option>
+          </select>
+        </label>
+        <label class="field-label">
+          Workspace Root
+          <input id="fw-workspace-root" class="text-input" type="text" value="/workspace">
+        </label>
+      </div>
+      <div class="split-grid" style="margin-top: 0.75rem;">
+        <div class="pane-box">
+          <label class="field-label">
+            Invocation Arguments JSON
+            <textarea id="fw-args-input" class="code-input" spellcheck="false"></textarea>
+          </label>
+          <label class="field-label">
+            Sample Upstream Tool Output
+            <textarea id="fw-sample-output" class="code-input" spellcheck="false"></textarea>
+          </label>
+        </div>
+        <div class="pane-box">
+          <div id="fw-decision-banner" class="status-banner">Waiting for evaluation...</div>
+          <pre id="fw-scrubbed-preview" class="code-preview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card" role="tabpanel" data-view-panel="ledger" hidden>
+      <div class="section-head">
+        <h2 class="section-title">Tamper-Evident SQLite WAL Hash-Chain Audit Ledger</h2>
+        <div class="toolbar">
+          <button type="button" class="btn btn-danger" id="btn-simulate-tamper">Simulate Row Tamper</button>
+          <button type="button" class="btn btn-primary" id="btn-reset-ledger">Verify Clean Chain</button>
+        </div>
+      </div>
+      <div id="ledger-status-banner" class="status-banner status-ok">Verifying chain...</div>
+      <div class="table-scroll" style="margin-top: 0.75rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>Target</th>
+              <th>Decision</th>
+              <th>Entry SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-results-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      ToolFence MCP can make mistakes; always review mcp-lock.json diffs before approving schema changes. Provided AS IS under MIT License.
+    </footer>
+  </main>
+
+  <script src="runtime-config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

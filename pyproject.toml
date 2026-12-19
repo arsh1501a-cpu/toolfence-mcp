@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolfence-mcp"
+version = "0.1.0"
+description = "Schema-pinning firewall, rug-pull guard, pre-flight config auditor, and progressive-disclosure lazy MCP proxy."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "arsh1501a-cpu" }]
+keywords = ["mcp", "claude-code", "ai-security", "rug-pull", "firewall", "lazy-proxy"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.scripts]
+toolfence = "toolfence.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["toolfence*"]
+
+[tool.setuptools.package-data]
+toolfence = ["web_ui/*", "web_ui/js/*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".git", "node_modules", "dist", "build", ".venv", "venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+exclude = ["node_modules", "dist", "build"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

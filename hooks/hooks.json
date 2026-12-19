@@ -1,0 +1,29 @@
+{
+  "description": "Bounded PreToolUse and PostToolUse MCP, config, and output hygiene hooks.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*|Write|Edit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/scripts/hook_runner.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/scripts/hook_runner.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

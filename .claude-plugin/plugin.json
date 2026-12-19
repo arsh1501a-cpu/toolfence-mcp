@@ -1,0 +1,20 @@
+{
+  "name": "toolfence-mcp",
+  "version": "0.1.0",
+  "description": "Schema-pinning firewall, OWASP MCP03 poisoning guard, pre-flight config auditor, and progressive-disclosure lazy MCP proxy.",
+  "author": {
+    "name": "arsh1501a-cpu",
+    "url": "https://github.com/arsh1501a-cpu/toolfence-mcp"
+  },
+  "repository": "https://github.com/arsh1501a-cpu/toolfence-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "security",
+    "schema-pinning",
+    "rug-pull",
+    "firewall",
+    "lazy-proxy",
+    "owasp-mcp03"
+  ]
+}

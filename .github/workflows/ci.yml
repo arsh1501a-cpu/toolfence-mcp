@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python verification tools and package
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          if [ -s requirements.txt ]; then python -m pip install -r requirements.txt; fi
+          python -m pip install -e . --no-deps pytest ruff mypy
+
+      - name: Run Python lint, typecheck, and tests
+        shell: bash
+        run: |
+          ruff check .
+          mypy --ignore-missing-imports .
+          python -m pytest -q
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Node devDependencies and verify TypeScript, ESLint, and tests
+        shell: bash
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npx eslint .
+          node --check toolfence/web_ui/js/app.js
+          node --check toolfence/web_ui/runtime-config.js
+          npm test
+
+      - name: Verify docs, SEO/GEO files, and Claude Code plugin manifests
+        shell: bash
+        run: |
+          test -s README.md && test -s LICENSE && test -f .gitignore && test -s llms.txt
+          python -c "import json, pathlib; [json.loads(pathlib.Path(p).read_text(encoding='utf-8')) for p in ('.claude-plugin/plugin.json', '.mcp.json', 'hooks/hooks.json')]"
+
+  release:
+    name: Package & Release
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build Python package and source archive
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --outdir dist
+          git archive --format=tar.gz -o "dist/toolfence-mcp-${GITHUB_REF_NAME}.tar.gz" HEAD
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+
+      - name: Upload release assets idempotently
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --generate-notes
+          fi

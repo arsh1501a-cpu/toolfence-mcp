@@ -1,0 +1,35 @@
+# Factory & agent metadata (never commit)
+.agents/
+BUILD_LOG.md
+upload-guides/
+*upload_guide*
+UPLOAD_GUIDE*
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Node / JS / OS junk
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

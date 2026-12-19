@@ -1,0 +1,20 @@
+{
+  "name": "toolfence-mcp-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript frontend analyzer and interactive security studio for ToolFence MCP.",
+  "scripts": {
+    "build:ts": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --test tests_ts/analyzer.test.mjs tests_ts/ui_contract.test.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "eslint": "^9.21.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.25.0"
+  }
+}
